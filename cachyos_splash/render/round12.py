@@ -2,6 +2,7 @@
 # original CachyOS logo (the green facets stay dark).
 # Run: blender -b -P round12.py -- <out_dir> <font_file> [size] [samples]
 # Env: VARIANT=blue|facets, FRAMES=<count> (default 40), ONLYF="39" to render just those frames.
+#      SAVE=<file.blend> renders nothing: it keys the glow over frames 0..FRAMES-1 and saves the scene.
 import bpy, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_concepts as m
@@ -52,6 +53,19 @@ for f in PICK:
         el[i].position = min(0.99, BASE[i] + shift)
     for i in range(4):
         el[i].color = tuple(a + (b - a) * e for a, b in zip(COOL[i], HOT[i])) + (1,)
+    if os.environ.get("SAVE"):
+        bsdf.inputs['Emission Strength'].keyframe_insert("default_value", frame=f)
+        for i in range(4):
+            el[i].keyframe_insert("position", frame=f)
+            el[i].keyframe_insert("color", frame=f)
+        continue
     bpy.context.scene.render.filepath = f"{m.OUT}/{NAME}-{f:03d}.png"
     bpy.ops.render.render(write_still=True)
     print("DONE", f)
+
+if os.environ.get("SAVE"):
+    sc = bpy.context.scene
+    sc.frame_start, sc.frame_end = 0, N - 1
+    sc.frame_set(N - 1)
+    bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVE"])
+    print("SAVED", os.environ["SAVE"])
