@@ -73,7 +73,7 @@ overwrites the colours and font.
 - `images/<colour>/ember.gif`, `preview.mp4`: the sequence as an animation.
 - `images/logo-unlit.png`: the unlit logo at 2048 px, the same for every colour.
 - `images/colours.gif`, `colours.png`, `lock-screen.png`, `logo-1024.png`, `sequence-strip.png`: the pictures on this page.
-- `render/`: the Blender scripts that made the frames.
+- `render/ember.py`: the Blender script that made the frames.
 
 ## Rendering the frames again
 
@@ -82,10 +82,9 @@ Blender 5.x, headless, Cycles. The 40 frames take about 9 minutes on a laptop CP
 
 ```
 cd render
-F=/usr/share/fonts/liberation/LiberationSans-Bold.ttf
-NAME=ember blender -b -P round12.py -- "$PWD/../images/orange/full" $F 720 64
-DEVICE=GPU PALETTE=violet NAME=ember blender -b -P round12.py -- "$PWD/../images/violet/full" $F 720 64
-DEVICE=GPU PALETTE=ember/blue STAGGER=scatter NAME=ember blender -b -P round12.py -- "$PWD/../images/orange-blue/full" $F 720 64
+blender -b -P ember.py -- "$PWD/../images/orange/full" 720 64
+DEVICE=GPU PALETTE=violet blender -b -P ember.py -- "$PWD/../images/violet/full" 720 64
+DEVICE=GPU PALETTE=ember/blue STAGGER=scatter blender -b -P ember.py -- "$PWD/../images/orange-blue/full" 720 64
 ```
 
 - `PALETTE`: `ember` (orange), `blue`, `teal` or `violet`; `a+b` mixes two in patches and `a/b`
@@ -93,7 +92,8 @@ DEVICE=GPU PALETTE=ember/blue STAGGER=scatter NAME=ember blender -b -P round12.p
 - `STAGGER=scatter` fades the panels in one after another in a jumbled order, as the two-colour sets
   do; `STAGGER=1` goes round the C instead.
 
-`round12.py` builds the object and steps its glow; the other scripts are the shape library it imports.
+`ember.py` is the whole scene in one file: it builds the object, steps its glow and renders the
+frames. Its header lists the other options.
 
 ## Credits
 

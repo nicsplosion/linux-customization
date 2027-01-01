@@ -19,7 +19,7 @@ boot splash, login screen and lock screen. Six colours, two of them with a panel
 | `wallpaper/` | a Plasma 6 wallpaper plugin for the login and lock screens |
 | `colors/`, `fonts/` | the Ember colour scheme and the Chakra Petch font for the login screen |
 | `images/` | one folder per colour: the rendered frames, the logo at 2048 px, a GIF and a video of the sequence |
-| `render/` | the Blender scripts that made the frames |
+| `render/` | the Blender script that made the frames |
 
 For CachyOS (or any Arch-based system) with Plymouth and KDE Plasma 6. See the folder's README
 for the commands and requirements.
