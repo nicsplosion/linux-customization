@@ -29,7 +29,7 @@ need_frames() { [ -e "$(IMG)/$1" ] || { echo "no frames in $(IMG)/" >&2; exit 1;
 # sed script that turns the scheme's four oranges (accent, dim, light, dark) into the chosen colour's
 tint() {
   local a d l k
-  case "${COLOUR%-scatter}" in
+  case "$COLOUR" in
     blue)           a=64,150,255 d=50,105,190 l=120,180,255 k=18,36,72 ;;
     teal|teal-blue) a=40,220,160 d=40,150,115 l=110,235,190 k=14,58,44 ;;
     violet)         a=170,90,255 d=120,70,185 l=200,140,255 k=44,24,72 ;;
@@ -39,7 +39,7 @@ tint() {
 }
 # the same for the boot splash's message and password text
 tint_text() {
-  case "${COLOUR%-scatter}" in
+  case "$COLOUR" in
     blue)           echo 's/1\.0, 0\.42, 0\.1)/0.25, 0.59, 1.0)/' ;;
     teal|teal-blue) echo 's/1\.0, 0\.42, 0\.1)/0.16, 0.86, 0.63)/' ;;
     violet)         echo 's/1\.0, 0\.42, 0\.1)/0.67, 0.35, 1.0)/' ;;

@@ -27,13 +27,11 @@ Pick one with `--colour NAME` on any install command; the default is `orange`.
 | `blue` | blue | all panels together |
 | `teal` | teal | all panels together |
 | `violet` | violet | all panels together |
-| `orange-blue` | orange at the lower left through pink to blue at the top | panel by panel, round the C, then the dots |
-| `orange-blue-scatter` | the same | panel by panel, in a jumbled order |
-| `teal-blue` | teal and blue in patches, the original logo's colours | panel by panel, round the C, then the dots |
-| `teal-blue-scatter` | the same | panel by panel, in a jumbled order |
+| `orange-blue` | orange at the lower left through pink to blue at the top | panel by panel, in a jumbled order |
+| `teal-blue` | teal and blue in patches, the original logo's colours | panel by panel, in a jumbled order |
 
 With `blue`, `teal`, `violet` and `teal-blue`, the login screen's accent colour and the boot
-splash's message text follow the glow. The two `orange-blue` ones keep the orange accent.
+splash's message text follow the glow. `orange-blue` keeps the orange accent.
 
 ## What it sets up
 
@@ -71,7 +69,7 @@ overwrites the colours and font.
 - `fonts/`: Chakra Petch, under the SIL Open Font License.
 - `images/<colour>/full/`: 40 frames at 720 px, used by the wallpaper.
 - `images/<colour>/boot/`: 20 frames at 600 px, used by Plymouth.
-- `images/<colour>/logo.png`: the lit logo at 2048 px (the `-scatter` ones share their base colour's).
+- `images/<colour>/logo.png`: the lit logo at 2048 px.
 - `images/<colour>/ember.gif`, `preview.mp4`: the sequence as an animation.
 - `images/logo-unlit.png`: the unlit logo at 2048 px, the same for every colour.
 - `images/colours.gif`, `colours.png`, `lock-screen.png`, `logo-1024.png`, `sequence-strip.png`: the pictures on this page.
@@ -87,12 +85,13 @@ cd render
 F=/usr/share/fonts/liberation/LiberationSans-Bold.ttf
 NAME=ember blender -b -P round12.py -- "$PWD/../images/orange/full" $F 720 64
 DEVICE=GPU PALETTE=violet NAME=ember blender -b -P round12.py -- "$PWD/../images/violet/full" $F 720 64
-DEVICE=GPU PALETTE=ember/blue STAGGER=1 NAME=ember blender -b -P round12.py -- "$PWD/../images/orange-blue/full" $F 720 64
+DEVICE=GPU PALETTE=ember/blue STAGGER=scatter NAME=ember blender -b -P round12.py -- "$PWD/../images/orange-blue/full" $F 720 64
 ```
 
 - `PALETTE`: `ember` (orange), `blue`, `teal` or `violet`; `a+b` mixes two in patches and `a/b`
   sweeps from one to the other. `teal-blue` is `teal+blue`.
-- `STAGGER=1` fades the panels in one after another round the C; `STAGGER=scatter` jumbles the order.
+- `STAGGER=scatter` fades the panels in one after another in a jumbled order, as the two-colour sets
+  do; `STAGGER=1` goes round the C instead.
 
 `round12.py` builds the object and steps its glow; the other scripts are the shape library it imports.
 
