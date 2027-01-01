@@ -5,6 +5,7 @@
 #   sudo ./setup.sh --login    login screen only: wallpaper, colours and font (no rebuild)
 #   sudo ./setup.sh --test     show the installed splash for 8 seconds (run from a text console)
 #   ./setup.sh --revert        put back the lock screen; with sudo, the boot splash and login screen too
+#   --colour NAME              with any install: which glow to use (default orange); --colours lists them
 # Backups: ~/.local/state/ember/ (lock screen) and /var/backups/ember/ (boot, login).
 set -euo pipefail
 
@@ -20,7 +21,31 @@ FONT="Chakra Petch"
 BAK=/var/backups/ember
 
 need_root() { [ "$(id -u)" = 0 ] || { echo "run with sudo" >&2; exit 1; }; }
-need_frames() { [ -e "$HERE/images/$1" ] || { echo "no frames in $HERE/images/" >&2; exit 1; }; }
+COLOUR=orange
+IMG() { echo "$HERE/images/$COLOUR"; }
+colours() { for d in "$HERE"/images/*/full; do d=${d%/full}; echo "${d##*/}"; done; }
+need_frames() { [ -e "$(IMG)/$1" ] || { echo "no frames in $(IMG)/" >&2; exit 1; }; }
+
+# sed script that turns the scheme's four oranges (accent, dim, light, dark) into the chosen colour's
+tint() {
+  local a d l k
+  case "${COLOUR%-scatter}" in
+    blue)           a=64,150,255 d=50,105,190 l=120,180,255 k=18,36,72 ;;
+    teal|teal-blue) a=40,220,160 d=40,150,115 l=110,235,190 k=14,58,44 ;;
+    violet)         a=170,90,255 d=120,70,185 l=200,140,255 k=44,24,72 ;;
+    *)              echo; return ;;
+  esac
+  echo "s/255,106,26/$a/g;s/190,90,40/$d/g;s/255,150,80/$l/g;s/70,34,20/$k/g"
+}
+# the same for the boot splash's message and password text
+tint_text() {
+  case "${COLOUR%-scatter}" in
+    blue)           echo 's/1\.0, 0\.42, 0\.1)/0.25, 0.59, 1.0)/' ;;
+    teal|teal-blue) echo 's/1\.0, 0\.42, 0\.1)/0.16, 0.86, 0.63)/' ;;
+    violet)         echo 's/1\.0, 0\.42, 0\.1)/0.67, 0.35, 1.0)/' ;;
+    *)              echo ;;
+  esac
+}
 
 # copy the wallpaper plugin and its 40 frames to $1
 put_wallpaper() {
@@ -28,7 +53,7 @@ put_wallpaper() {
   rm -rf "$1"
   mkdir -p "$1/contents/images"
   cp -r "$HERE/wallpaper/$ID/." "$1/"
-  cp "$HERE"/images/full/ember-*.png "$1/contents/images/"
+  cp "$(IMG)"/full/ember-*.png "$1/contents/images/"
 }
 
 install_lock() {
@@ -38,7 +63,7 @@ install_lock() {
   [ -e "$state/kscreenlockerrc" ] || { [ -e "$rc" ] && cp -p "$rc" "$state/kscreenlockerrc" || touch "$state/kscreenlockerrc"; }
   put_wallpaper "$HOME/.local/share/plasma/wallpapers/$ID"
   kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin "$ID"
-  echo "==> lock screen wallpaper set to Ember"
+  echo "==> lock screen wallpaper set to Ember ($COLOUR)"
 }
 
 # write the Ember colour scheme and font into the login screen's own settings (its kdeglobals),
@@ -66,14 +91,14 @@ login_look() {
           kwriteconfig6 --file "$LOGIN_GLOBALS" --group "$group" --key "$key" "$value"
         fi ;;
     esac
-  done < "$HERE/colors/Ember.colors"
+  done < <(sed "$(tint)" "$HERE/colors/Ember.colors")
   kwriteconfig6 --file "$LOGIN_GLOBALS" --group General --key ColorScheme Ember
   for k in font menuFont toolBarFont; do
     kwriteconfig6 --file "$LOGIN_GLOBALS" --group General --key $k "$FONT,11,-1,5,500,0,0,0,0,0,0,0,0,0,0,1"
   done
   kwriteconfig6 --file "$LOGIN_GLOBALS" --group General --key smallestReadableFont "$FONT,9,-1,5,500,0,0,0,0,0,0,0,0,0,0,1"
   chown plasmalogin:plasmalogin "$LOGIN_GLOBALS"
-  echo "==> login screen colours (Ember) and font ($FONT) set in $LOGIN_GLOBALS"
+  echo "==> login screen colours (Ember, $COLOUR) and font ($FONT) set in $LOGIN_GLOBALS"
 }
 
 install_login() {
@@ -82,7 +107,7 @@ install_login() {
   put_wallpaper "$SYS_WALL"
   chmod -R a+rX "$SYS_WALL"
   kwriteconfig6 --file "$LOGIN_CONF" --group Greeter --key WallpaperPluginId "$ID"
-  echo "==> login screen wallpaper set to Ember ($LOGIN_CONF)"
+  echo "==> login screen wallpaper set to Ember, $COLOUR ($LOGIN_CONF)"
   login_look
 }
 
@@ -92,9 +117,10 @@ install_plymouth() {
   [ -e "$BAK/plymouth-theme" ] || plymouth-set-default-theme > "$BAK/plymouth-theme"
   rm -rf "$PLY"
   install -d -m 755 "$PLY"
-  install -m 644 "$HERE"/plymouth/ember/* "$HERE"/images/boot/ember-*.png "$PLY/"
+  install -m 644 "$HERE"/plymouth/ember/* "$(IMG)"/boot/ember-*.png "$PLY/"
+  sed -i "$(tint_text)" "$PLY/ember.script"
   plymouth-set-default-theme ember
-  echo "==> boot splash set to ember (was $(cat "$BAK/plymouth-theme"))"
+  echo "==> boot splash set to ember, $COLOUR (was $(cat "$BAK/plymouth-theme"))"
 }
 
 rebuild() {
@@ -109,7 +135,19 @@ rebuild() {
   fi
 }
 
-case "${1:-}" in
+ACTION=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --colour|--color)
+      COLOUR=${2:-}; shift
+      [ -d "$HERE/images/$COLOUR/full" ] || { echo "no colour '$COLOUR'; choose from: $(colours | tr '\n' ' ')" >&2; exit 2; } ;;
+    --colours|--colors) colours; exit 0 ;;
+    *) [ -z "$ACTION" ] || { echo "one action at a time" >&2; exit 2; }; ACTION=$1 ;;
+  esac
+  shift
+done
+
+case "$ACTION" in
   "")
     need_root; install_login; install_plymouth; rebuild ;;
   --lock)
@@ -153,5 +191,5 @@ case "${1:-}" in
       fi
     fi ;;
   *)
-    echo "usage: $0 [--lock|--login|--test|--revert]" >&2; exit 2 ;;
+    echo "usage: $0 [--lock|--login|--test|--revert] [--colour NAME] | --colours" >&2; exit 2 ;;
 esac
