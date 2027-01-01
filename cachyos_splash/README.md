@@ -4,11 +4,15 @@ A boot splash, login screen and lock screen for CachyOS with KDE Plasma 6: the C
 from layers of dark frosted glass, floating in a void. Its glow dials up from nothing to a
 smoulder. The lit cells are the blue facets of the original logo.
 
+![The glow dialling up](images/ember.gif)
+
+The same picture sits behind the login and lock screens, with a matching colour scheme and font:
+
+![The lock screen](images/lock-screen.png)
+
 ![The lit logo](images/logo-1024.png)
 
 ![The glow sequence](images/sequence-strip.png)
-
-`images/preview.mp4` shows the sequence as a video.
 
 ## What it sets up
 
@@ -46,6 +50,8 @@ overwrites the colours and font.
 - `images/full/`: 40 frames at 720 px, used by the wallpaper.
 - `images/boot/`: 20 frames at 600 px, used by Plymouth.
 - `images/logo/`: the logo at 2048 px, lit and unlit.
+- `images/ember.gif`, `images/preview.mp4`: the sequence as an animation.
+- `images/lock-screen.png`, `images/logo-1024.png`, `images/sequence-strip.png`: the pictures on this page.
 - `render/`: the Blender scripts that made the frames.
 
 ## Rendering the frames again

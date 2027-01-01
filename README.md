@@ -1,5 +1,25 @@
 # linux-customization
 
-Pieces of my Linux desktop setup, one folder each.
+Pieces of my Linux desktop setup. Each folder is one self-contained piece with its own README
+and a setup script, so you can take one without the rest.
 
-- [`cachyos_splash/`](cachyos_splash/): a glowing glass CachyOS logo as boot splash, login screen and lock screen (Plymouth + KDE Plasma 6).
+## Contents
+
+### [`cachyos_splash/`](cachyos_splash/)
+
+The CachyOS "C" as a stack of dark frosted glass whose glow dials up from nothing, used as the
+boot splash, login screen and lock screen.
+
+![The glow dialling up](cachyos_splash/images/ember.gif)
+
+| Part | What it is |
+|---|---|
+| `setup.sh` | installs any or all of the three, backs up what it replaces, and can revert |
+| `plymouth/` | the boot splash: a Plymouth theme that fades up on boot and down on shutdown |
+| `wallpaper/` | a Plasma 6 wallpaper plugin for the login and lock screens |
+| `colors/`, `fonts/` | the Ember colour scheme and the Chakra Petch font for the login screen |
+| `images/` | the rendered frames, the logo at 2048 px, a GIF and a video of the sequence |
+| `render/` | the Blender scripts that made the frames |
+
+For CachyOS (or any Arch-based system) with Plymouth and KDE Plasma 6. See the folder's README
+for the commands and requirements.
