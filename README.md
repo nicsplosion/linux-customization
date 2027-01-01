@@ -21,5 +21,5 @@ boot splash, login screen and lock screen. Six colours, two of them with a panel
 | `images/` | one folder per colour: the rendered frames, the logo at 2048 px, a GIF and a video of the sequence |
 | `render/` | the Blender script that made the frames |
 
-For CachyOS (or any Arch-based system) with Plymouth and KDE Plasma 6. See the folder's README
-for the commands and requirements.
+The boot splash works on any distribution with Plymouth; the login and lock screen parts need
+KDE Plasma 6. See the folder's README for the commands and requirements.

@@ -1,6 +1,6 @@
 # cachyos_splash
 
-A boot splash, login screen and lock screen for CachyOS with KDE Plasma 6: the CachyOS "C" built
+A boot splash, login screen and lock screen for CachyOS: the CachyOS "C" built
 from layers of dark frosted glass, floating in a void. Its glow dials up from nothing to a
 smoulder. The lit cells are the blue facets of the original logo. It comes in six colours.
 
@@ -33,6 +33,22 @@ Pick one with `--colour NAME` on any install command; the default is `orange`.
 With `blue`, `teal`, `violet` and `teal-blue`, the login screen's accent colour and the boot
 splash's message text follow the glow. `orange-blue` keeps the orange accent.
 
+## What needs KDE
+
+Only the login and lock screen parts. The rest works on any desktop.
+
+| Part | Needs |
+|---|---|
+| The frames, logos, GIFs and video in `images/` | nothing: they are plain PNG, GIF and MP4 files |
+| Boot splash | Plymouth with the `script` plugin; any distribution, any desktop |
+| Login screen | KDE Plasma 6 with Plasma Login Manager |
+| Lock screen | KDE Plasma 6 |
+| `render/ember.py` | Blender |
+
+On another desktop, install the boot splash with `sudo ./setup.sh --boot` and use a frame from
+`images/<colour>/full/` (the last one, `ember-039.png`, is fully lit) or the logo as your lock or
+login background with your own tools.
+
 ## What it sets up
 
 | Where | What | Command |
@@ -44,6 +60,7 @@ splash's message text follow the glow. `orange-blue` keeps the orange accent.
 Other options:
 
 - `--colour NAME`: add to any of the install commands, for example `./setup.sh --lock --colour violet`.
+- `sudo ./setup.sh --boot`: boot splash only; nothing KDE is touched.
 - `sudo ./setup.sh --login`: login screen only, without rebuilding the initramfs.
 - `sudo ./setup.sh --test`: show the installed splash for 8 seconds (run it from a text console).
 - `./setup.sh --revert`: put back the lock screen; with `sudo`, the boot splash and login screen too.
@@ -52,9 +69,11 @@ The script backs up what it replaces in `~/.local/state/ember/` and `/var/backup
 
 ## Requirements
 
-- Plymouth with the `script` plugin, and `plymouth` in your initramfs hooks.
-- KDE Plasma 6 (`kwriteconfig6`). The login screen part is for Plasma Login Manager, not SDDM.
-- `limine-mkinitcpio` or `mkinitcpio` to rebuild the initramfs.
+- Boot splash: Plymouth with the `script` plugin, and `plymouth` in your initramfs hooks.
+  The script rebuilds the initramfs with `limine-mkinitcpio` or `mkinitcpio`; on other systems
+  it tells you to rebuild it yourself.
+- Login and lock screens: KDE Plasma 6 (`kwriteconfig6`). The login screen part is for Plasma
+  Login Manager, not SDDM.
 
 Made and tested on one CachyOS laptop. The login screen settings rely on Plasma Login Manager's
 config keys as of Plasma 6.8; "Apply Plasma Settings" in System Settings > Login Screen
@@ -64,8 +83,8 @@ overwrites the colours and font.
 
 - `setup.sh`: the installer.
 - `plymouth/ember/`: the Plymouth theme.
-- `wallpaper/cachy.ember/`: the Plasma wallpaper plugin. It plays once each time it appears, then holds.
-- `colors/Ember.colors`: near-black with an ember orange accent (derived from Breeze Dark).
+- `wallpaper/cachy.ember/`: the Plasma wallpaper plugin (KDE only). It plays once each time it appears, then holds.
+- `colors/Ember.colors`: a KDE colour scheme, near-black with an ember orange accent (derived from Breeze Dark).
 - `fonts/`: Chakra Petch, under the SIL Open Font License.
 - `images/<colour>/full/`: 40 frames at 720 px, used by the wallpaper.
 - `images/<colour>/boot/`: 20 frames at 600 px, used by Plymouth.

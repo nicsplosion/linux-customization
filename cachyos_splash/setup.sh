@@ -2,6 +2,7 @@
 # Install the Ember look: the glass C whose glow dials up from nothing.
 #   ./setup.sh --lock          lock screen only, for this user (no sudo)
 #   sudo ./setup.sh            boot splash (Plymouth) + login screen, then rebuild the initramfs
+#   sudo ./setup.sh --boot     boot splash only, then rebuild the initramfs (no KDE needed)
 #   sudo ./setup.sh --login    login screen only: wallpaper, colours and font (no rebuild)
 #   sudo ./setup.sh --test     show the installed splash for 8 seconds (run from a text console)
 #   ./setup.sh --revert        put back the lock screen; with sudo, the boot splash and login screen too
@@ -152,6 +153,8 @@ case "$ACTION" in
     need_root; install_login; install_plymouth; rebuild ;;
   --lock)
     install_lock ;;
+  --boot)
+    need_root; install_plymouth; rebuild ;;
   --login)
     need_root; install_login ;;
   --test)
@@ -191,5 +194,5 @@ case "$ACTION" in
       fi
     fi ;;
   *)
-    echo "usage: $0 [--lock|--login|--test|--revert] [--colour NAME] | --colours" >&2; exit 2 ;;
+    echo "usage: $0 [--lock|--boot|--login|--test|--revert] [--colour NAME] | --colours" >&2; exit 2 ;;
 esac
