@@ -1,0 +1,98 @@
+# Ember boot splash: the glass C in a dark void. Its glow dials up from nothing on boot,
+# and down to nothing on shutdown. No progress line: the glow is the progress.
+
+FRAMES = 20;          # ember-00.png .. ember-19.png
+HOLD = 10;            # refreshes (50 a second) before the glow starts
+STEP = 7;             # refreshes per frame, so the ramp takes about 2.7 seconds
+BG = 0.008;           # the frames' own near-black, so their edges don't show
+
+Window.SetBackgroundTopColor(BG, BG, BG);
+Window.SetBackgroundBottomColor(BG, BG, BG);
+
+# All screens are centred on one shared canvas as large as the widest and tallest of them.
+# Size the picture from the smallest screen so it fits on every one.
+canvas_w = 0;
+canvas_h = 0;
+small_w = 0;
+small_h = 0;
+for (i = 0; Window.GetWidth(i); i++) {
+    w = Window.GetWidth(i);
+    h = Window.GetHeight(i);
+    if (w > canvas_w) canvas_w = w;
+    if (h > canvas_h) canvas_h = h;
+    if (small_w == 0 || w < small_w) small_w = w;
+    if (small_h == 0 || h < small_h) small_h = h;
+}
+centre_x = canvas_w / 2;
+centre_y = canvas_h / 2;
+size = Math.Int(Math.Min(small_w, small_h) * 0.62);
+
+for (i = 0; i < FRAMES; i++) {
+    name = "ember-";
+    if (i < 10) name = name + "0";
+    frame[i] = Image(name + i + ".png").Scale(size, size);
+}
+
+# two sprites: the current frame, and the next one fading in over it
+lower = Sprite(frame[0]);
+upper = Sprite(frame[0]);
+lower.SetPosition(centre_x - size / 2, centre_y - size / 2, 0);
+upper.SetPosition(centre_x - size / 2, centre_y - size / 2, 1);
+upper.SetOpacity(0);
+
+down = (Plymouth.GetMode() == "shutdown" || Plymouth.GetMode() == "reboot");
+tick = 0;
+shown = -1;
+fun refresh_callback() {
+    tick++;
+    pos = (tick - HOLD) / STEP;
+    if (pos < 0) pos = 0;
+    if (pos > FRAMES - 1) pos = FRAMES - 1;
+    if (down) pos = FRAMES - 1 - pos;
+    base = Math.Int(pos);
+    if (base != shown) {
+        shown = base;
+        next = base + 1;
+        if (next > FRAMES - 1) next = FRAMES - 1;
+        lower.SetImage(frame[base]);
+        upper.SetImage(frame[next]);
+    }
+    upper.SetOpacity(pos - base);
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+text_y = centre_y + size / 2 + 10;
+
+# messages (e.g. "Installing updates") in ember orange under the picture
+message_sprite = Sprite();
+fun message_callback(text) {
+    img = Image.Text(text, 1.0, 0.42, 0.1);
+    message_sprite.SetImage(img);
+    message_sprite.SetPosition(centre_x - img.GetWidth() / 2, text_y, 10);
+}
+Plymouth.SetMessageFunction(message_callback);
+
+# password prompt (not used on this machine: no encrypted disk), drawn simply so it still works if one appears
+prompt_sprite = Sprite();
+bullets_sprite = Sprite();
+fun password_callback(prompt, bullets) {
+    p = Image.Text(prompt, 1.0, 0.42, 0.1);
+    prompt_sprite.SetImage(p);
+    prompt_sprite.SetPosition(centre_x - p.GetWidth() / 2, text_y + 24, 20);
+    stars = "";
+    i = 0;
+    while (i < bullets) {
+        stars = stars + "*";
+        i++;
+    }
+    b = Image.Text(stars + " ", 1.0, 0.42, 0.1);
+    bullets_sprite.SetImage(b);
+    bullets_sprite.SetPosition(centre_x - b.GetWidth() / 2, text_y + 48, 20);
+}
+Plymouth.SetDisplayPasswordFunction(password_callback);
+
+fun normal_callback() {
+    prompt_sprite.SetImage(Image.Text("", 0, 0, 0));
+    bullets_sprite.SetImage(Image.Text("", 0, 0, 0));
+}
+Plymouth.SetDisplayNormalFunction(normal_callback);

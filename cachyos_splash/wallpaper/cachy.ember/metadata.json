@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Category": "",
+        "Description": "A dark glass C that kindles from nothing to a smoulder, then holds",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "cachy.ember",
+        "License": "MIT",
+        "Name": "Ember",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}
